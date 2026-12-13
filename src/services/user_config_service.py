@@ -29,6 +29,7 @@ from dataclasses import dataclass
 from typing import Any, Dict, FrozenSet, Optional, Tuple
 
 from src.config import Config, get_config, get_configured_llm_models, get_primary_user_id
+from src.core.nex_credentials import managed_credentials
 from src.core.config_registry import (
     SCOPE_USER,
     get_config_scope,
@@ -120,6 +121,7 @@ def _build_env(user_values: Dict[str, str]) -> Dict[str, str]:
         if (env.get(key) or "").strip().lower() not in _ALLOWED_AGENT_BACKENDS:
             env[key] = "litellm"
     env["STOCK_LIST"] = ""
+    env.update(managed_credentials)
     env.update(user_values)
     return env
 

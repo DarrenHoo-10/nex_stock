@@ -22,6 +22,7 @@ from dotenv import load_dotenv, dotenv_values
 from dataclasses import dataclass, field
 
 from src.core.config_manager import unescape_compose_sensitive_env_value
+from src.core.nex_credentials import managed_credentials
 from src.report_language import (
     is_supported_report_language_value,
     normalize_report_language,
@@ -1745,6 +1746,8 @@ class Config:
         # 确保环境变量已加载
         if use_process_env:
             setup_env()
+            if managed_credentials:
+                env = {**env, **managed_credentials}
 
         # === 智能代理配置 (关键修复) ===
         # 如果配置了代理，自动设置 NO_PROXY 以排除国内数据源，避免行情获取失败

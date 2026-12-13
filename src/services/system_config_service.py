@@ -63,6 +63,7 @@ from src.llm.hermes import (
     route_identity_candidates,
 )
 from src.core.config_manager import ConfigManager
+from src.core.nex_credentials import managed_credentials
 from src.core.config_registry import (
     build_schema_response,
     get_category_definitions,
@@ -314,7 +315,12 @@ class SystemConfigService:
 
     def get_schema(self) -> Dict[str, Any]:
         """Return grouped schema metadata for UI rendering."""
-        return build_schema_response()
+        schema = build_schema_response()
+        for category in schema["categories"]:
+            for field in category["fields"]:
+                if field["key"] in managed_credentials:
+                    field["is_editable"] = False
+        return schema
 
     @staticmethod
     def _reload_runtime_singletons() -> None:
@@ -490,7 +496,11 @@ class SystemConfigService:
             field_schema = schema_by_key[key]
             display_value = self._resolve_display_value(raw_value, field_schema, raw_value_exists)
             is_masked = False
-            if key in self._SERVER_MASKED_CONFIG_KEYS and display_value:
+            if key in managed_credentials:
+                field_schema["is_editable"] = False
+                display_value = mask_token
+                is_masked = True
+            elif key in self._SERVER_MASKED_CONFIG_KEYS and display_value:
                 display_value = mask_token
                 is_masked = True
             item: Dict[str, Any] = {
@@ -2427,6 +2437,14 @@ class SystemConfigService:
             value = item["value"]
             field_schema = get_field_definition(key, value)
             is_sensitive = bool(field_schema.get("is_sensitive", False))
+
+            if key in managed_credentials:
+                if value != mask_token:
+                    issues.append({
+                        "key": key, "code": "managed_credential", "severity": "error",
+                        "message": "该系统密钥由 Nex 网关管理，请在网关更新后重启服务。",
+                    })
+                continue
 
             if is_sensitive and value == mask_token and saved_config_map.get(key):
                 continue

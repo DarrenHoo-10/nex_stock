@@ -32,6 +32,12 @@ from typing import Any, Callable, Dict, List, Optional, Tuple, Union
 from dotenv import dotenv_values
 from src.config import setup_env
 
+# Only a process-level opt-in can invoke the privileged CLI, before loading .env.
+if __name__ == "__main__" and os.getenv("DSA_NEX_STOCK_CREDENTIALS") == "1":
+    from src.core.nex_credentials import load_nex_credentials
+
+    load_nex_credentials()
+
 _INITIAL_PROCESS_ENV = dict(os.environ)
 setup_env()
 

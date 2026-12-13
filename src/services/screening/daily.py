@@ -18,6 +18,7 @@ from typing import Callable
 import pandas as pd
 import requests
 
+from src.core.nex_credentials import screening_tushare_token
 from src.core.trading_calendar import MarketPhase, build_market_phase_context, get_market_for_stock, is_market_open
 from src.services.screening.source_guard import call_with_timeout, parse_source_timeout_seconds
 
@@ -845,10 +846,7 @@ def _fetch_daily_tushare(code: str, *, lookback_days: int) -> pd.DataFrame:
 
 
 def _tushare_token() -> str:
-    return (
-        os.getenv("TUSHARE_TOKEN", "").strip()
-        or os.getenv("TUSHARE_API_TOKEN", "").strip()
-    )
+    return screening_tushare_token()
 
 
 def _has_tushare_token() -> bool:

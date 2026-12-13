@@ -26,7 +26,8 @@
     <!-- 调度时间按北京时间解析；Mac 系统时区可能不是 Asia/Shanghai -->
     <key>TZ</key><string>Asia/Shanghai</string>
     <key>PYTHONUNBUFFERED</key><string>1</string>
-    <key>PATH</key><string>__HOME__/nex-stock/venv/bin:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+    <key>DSA_NEX_STOCK_CREDENTIALS</key><string>1</string>
+    <key>PATH</key><string>__HOME__/nex-stock/venv/bin:__HOME__/.npm-global/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
   </dict>
   <key>RunAtLoad</key><true/>
   <!-- ZeroTier 网卡晚于进程就绪时绑定会失败，KeepAlive 按 ThrottleInterval 自动重试 -->

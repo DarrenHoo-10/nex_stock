@@ -35,6 +35,7 @@ from typing import Any, Protocol
 import numpy as np
 import pandas as pd
 
+from src.core.nex_credentials import screening_tushare_token
 from src.services.screening.models import SetupScanConfig
 
 logger = logging.getLogger(__name__)
@@ -103,7 +104,7 @@ class TushareMarketData:
     # -- client
     def _client(self) -> Any:
         if self._pro is None:
-            token = self._token or os.getenv("TUSHARE_TOKEN", "").strip() or os.getenv("TUSHARE_API_TOKEN", "").strip()
+            token = self._token or screening_tushare_token()
             if not token:
                 raise SetupScanDataError("该策略需要配置 TUSHARE_TOKEN：形态预扫描按交易日读取全市场日线")
             # Reuse DSA's Tushare HTTP client (classic endpoint, TUSHARE_HTTP_URL override);

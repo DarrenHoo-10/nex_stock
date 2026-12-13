@@ -19,6 +19,7 @@ from src.config import (
     resolve_llm_channel_names,
     resolve_llm_channel_protocol,
 )
+from src.core.nex_credentials import screening_tushare_token
 from src.llm.hermes import is_reserved_hermes_name
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[3]
@@ -121,10 +122,7 @@ def _parse_optional_path_env(name: str) -> Path | None:
 
 
 def _has_tushare_token() -> bool:
-    return bool(
-        os.getenv("TUSHARE_TOKEN", "").strip()
-        or os.getenv("TUSHARE_API_TOKEN", "").strip()
-    )
+    return bool(screening_tushare_token())
 
 
 def _resolve_snapshot_source_priority() -> list[str]:

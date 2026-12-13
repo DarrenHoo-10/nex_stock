@@ -22,6 +22,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 from data_provider import eastmoney_gate
+from src.core.nex_credentials import screening_tushare_token
 from src.services.screening.source_guard import call_with_timeout, parse_source_timeout_seconds
 
 logger = logging.getLogger(__name__)
@@ -579,10 +580,7 @@ def _fetch_tushare() -> pd.DataFrame:
     An empty table stops the fetch at once so the caller falls back to the
     next snapshot source.
     """
-    token = (
-        os.getenv("TUSHARE_TOKEN", "").strip()
-        or os.getenv("TUSHARE_API_TOKEN", "").strip()
-    )
+    token = screening_tushare_token()
     if not token:
         raise RuntimeError("tushare requires TUSHARE_TOKEN")
 
